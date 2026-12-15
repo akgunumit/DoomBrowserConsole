@@ -1,8 +1,10 @@
 # DoomBrowserConsole
 
-Play in Chrome’s **DevTools Console**. The page handles your keys and draws a live map. The game itself appears in the Console, right above the prompt.
+Play Doom or Neon Relay as **colored ASCII art in Chrome’s DevTools Console**. The page reads your keys and draws the map. Every character in the Console comes from the live game.
 
-[Watch Doom and Neon Relay in the Console](https://umit.cc/media/doom-browser-console/showcase.mp4) · [Project page](https://umit.cc/doom-browser-console)
+[![Doom and Neon Relay running as colored text in the Chrome DevTools Console beside the live controls](media/preview.gif)](https://umit.cc/doom-browser-console)
+
+[Play on umit.cc](https://umit.cc/doom-browser-console) · [Watch the full showcase](https://umit.cc/media/doom-browser-console/showcase.mp4)
 
 ## Play
 
@@ -12,7 +14,9 @@ Play in Chrome’s **DevTools Console**. The page handles your keys and draws a 
 4. Choose a trusted local **DOOM.WAD** or **DOOM2.WAD** to start Doom. Prefer a game that needs no other file? Select **Neon Relay**.
 5. Click back on the page. Leave DevTools open and keep keyboard focus on the page while playing.
 
-Doom mode reads the selected IWAD locally in the browser. The player never uploads it. You can change games using the switcher at the top. Each switch starts a new run. Your last selected IWAD stays in memory until you quit.
+**ASCII** is the default display. Choose **Image** for the original pixels and switch back at any time. Changing the display keeps your place, even when paused. Switching games starts a new run.
+
+Doom mode reads the selected IWAD locally in the browser. The player never uploads it. Your last selected IWAD stays in memory until you quit.
 
 **Neon Relay** is an original three-level game included in the script. Pick up the blue pass, open the gate and reach the green exit panel on Sky Dock, Split Circuit and Last Light.
 
@@ -40,6 +44,7 @@ Use a classic script. The page can now run `doom()` in its Console.
 | `doom.pause()` | Pause the current game. |
 | `doom.stop()` | Close the player, stop the worker and audio, and return page focus. |
 | `doom.active` | Check whether the player is open. |
+| `doom.display` | Read the display mode or set `doom.display = 'ascii'` or `doom.display = 'image'` before or during a run. |
 | `doom.layout` | Read the current layout or set it with `doom.layout = 'AZERTY'` or `doom.layout = 'QWERTY'`. |
 
 The window dispatches `doomstart` and `doomstop`. In a single-page app, use these events to pause other Console output and call `doom.stop()` when navigating away.
@@ -82,13 +87,15 @@ Sound starts muted. Click **Sound off** to enable it. Doom mode plays the IWAD�
 
 ## How it works
 
-The WebAssembly engine runs in a dedicated worker with a private in-memory filesystem. It simulates 35 game ticks per second. The browser formats the latest 320 × 200 game frame as a styled Console message with an embedded image. The display is capped near 12 frames per second to keep DevTools responsive. Acknowledgements prevent a queue of unpresented frames from building up.
+The WebAssembly engine runs in a dedicated worker with a private in-memory filesystem. It simulates 35 game ticks per second. The display updates about 12 times a second and waits for the browser to present each frame before sending another.
+
+In ASCII mode, the player samples the 320 × 200 frame on a grid sized to the dock. Bright areas become dense characters like `#` and `@`. Dark areas become dots and spaces. Nearby characters share colors through `console.log` and `%c`. You can select and copy the text. The player draws health, ammo and controls as separate text rows so they stay legible. Image mode embeds a WebP frame in the Console instead.
 
 The controls use a modal dialog inside a shadow root. Losing page focus pauses the game. The small map shows nearby geometry revealed by the engine. A game switch discards the old worker. Closing the player removes the input handlers and releases the game data.
 
 ## Troubleshooting
 
-- **No game in the Console** — Use desktop Chrome, clear Console filters, enable the Info log level and scroll to the newest message. Other browsers can format Console images differently.
+- **No game in the Console** — Use desktop Chrome, clear Console filters, enable the Info log level and scroll to the newest message. Other browsers can format Console styles differently.
 - **Game partly hidden** — Give the dock more space and reset DevTools zoom. A side dock usually provides the largest view. The Console must remain scrolled to the bottom.
 - **Keys do nothing** — Click the page again. DevTools captures keystrokes while its prompt has focus.
 - **File rejected** — Choose a complete Doom-compatible IWAD up to 64 MiB. Add-on PWADs and source-port extensions are outside the player’s scope.
@@ -105,7 +112,7 @@ node --check doom.js
 node source/test.mjs
 ```
 
-The test starts the bundled WebAssembly engine and plays all three Neon Relay levels to their exits. To also check a local IWAD without embedding it, pass its path.
+The test starts the bundled WebAssembly engine, checks the ASCII output at several dock sizes and plays all three Neon Relay levels to their exits. To also check a local IWAD without embedding it, pass its path.
 
 ```sh
 node source/test.mjs /path/to/DOOM.WAD
@@ -124,4 +131,4 @@ node source/test.mjs
 - [id Software’s Doom engine](https://github.com/id-Software/DOOM) and the [DoomGeneric port](https://github.com/ozkl/doomgeneric/tree/e257a09527062bfb986b6e5e0780839b6cbd5b71) by Ozkl and contributors.
 - `source/doomgeneric.tar.gz` contains the upstream engine sources, build files and license. `source/engine.mjs` extracts them to a temporary directory, applies the platform changes and calls Emscripten. `source/bridge.c` connects input, timing, frame output, automap geometry and audio events.
 - `source/art.mjs`, `maps.mjs`, `pixels.mjs` and `relay.mjs` generate the original Neon Relay game. The other JavaScript, HTML and CSS files implement the Console display and controls.
-- The player code and Neon Relay are provided under [GPL-2.0-or-later](LICENSE). Third-party games, names and artwork remain with their respective owners. The optional demonstration recording shows a separately supplied game. It is omitted from the source ZIP.
+- The player code and Neon Relay are provided under [GPL-2.0-or-later](LICENSE). Third-party games, names and artwork remain with their respective owners. The GIF and the full recording show a separately supplied game. The source ZIP includes the GIF and omits the full video.

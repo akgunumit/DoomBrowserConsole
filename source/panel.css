@@ -27,7 +27,7 @@ dialog[data-game=doom]{
 .segmented button[aria-pressed=true]{color:#110f23;background:var(--lilac)}
 .segmented button[aria-pressed=false]:hover{color:white;background:var(--line)}
 .layouts button{font:650 12px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em}
-.layouts button[aria-pressed=true]{background:color-mix(in srgb,var(--aqua) 15%,transparent);color:var(--aqua)}
+:is(.layouts,.modes) button[aria-pressed=true]{background:color-mix(in srgb,var(--aqua) 15%,transparent);color:var(--aqua)}
 .games button[aria-busy=true]{cursor:progress}
 .games button[aria-busy=true]::after{content:'…'}
 button{
@@ -98,12 +98,15 @@ footer{color:var(--muted);font-size:12px;padding:20px 0;letter-spacing:-.13px}
   .objective{margin:11px 0}.controls{gap:11px 6px;padding:13px 0 15px}
   .legend{padding-block:5px 9px}#map{height:clamp(94px,21vh,160px)}
 }
-@media(min-width:541px) and (max-width:665px){
+@media(max-width:899px),(min-height:661px){
   .brand span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+@media(min-width:541px) and (max-width:665px){
+  header{gap:6px}.segmented button{padding-inline:6px}
 }
 @media(max-width:540px){
   header{flex-wrap:wrap;gap:8px}.segmented{order:3;flex:1 0 45%}.segmented button{flex:1;padding-inline:5px}
-  .brand{flex:1 0 65%}
+  .brand{flex:1}.games{order:0;flex:1 0 50%}#close{flex:1;justify-content:end}
   .wrap{padding-inline:5%}.controls{grid-template-columns:repeat(2,1fr);font-size:13px}
   .legend{gap:12px}.actions{display:grid;grid-template-columns:1fr 1fr}.actions #play{grid-column:span 2}
   .actions button{min-height:39px;font-size:13px;padding:7px 10px}

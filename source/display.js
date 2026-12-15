@@ -1,7 +1,28 @@
 // The only display surface for the first-person view is DevTools Console.
 // SPDX-License-Identifier: GPL-2.0-or-later
 const logFrame=document.currentScript?.writeFrame || console.log.bind(console);
+const spacer='\n'.repeat(112);
 function makeDisplay() {
+  let image,previous;
+  return (frame,game,phase,deck,hint,keyboard,mode)=>{
+    if(mode==='image'){
+      previous=null;
+      image??=makeImageDisplay();
+      return image(frame,game,phase,deck,hint,keyboard);
+    }
+    image=null;
+    const side=outerWidth-innerWidth, below=outerHeight-innerHeight;
+    const bottom=below>220 && side<200;
+    const width=bottom?innerWidth:side>200?side:550;
+    const height=bottom?below-90:innerHeight;
+    const size=asciiSize(width,height,game.demo);
+    const args=asciiFrame(frame,game,phase,deck,hint,keyboard,size);
+    if(previous && args.length===previous.length && args.every((value,i)=>value===previous[i]))return;
+    previous=args;
+    logFrame(spacer+args[0],...args.slice(1));
+  };
+}
+function makeImageDisplay() {
   const canvas=document.createElement('canvas');
   canvas.width=336;
   canvas.height=276;
@@ -80,7 +101,7 @@ function makeDisplay() {
     const half='min(38.1%,246px,'+cap+')';
     // Scroll a complete message into place. Clearing the Console every
     // frame causes flicker and discards unrelated developer logs.
-    logFrame('\n'.repeat(112)+'%c ',
+    logFrame(spacer+'%c ',
       'background:url("'+src+'") center / 100% 100% no-repeat;font-size:0;line-height:0;'+
         'padding:'+half+' calc('+half+' * 1.2173913);');
   };

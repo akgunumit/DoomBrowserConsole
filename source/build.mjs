@@ -14,7 +14,7 @@ const demo=gzipSync(makeRelay(),{level:9}).toString('base64');
 const output=[
   '/*! DoomBrowserConsole · Neon Relay · Ümit Akgün · GPL-2.0-or-later',
   ' * DoomGeneric (id Software, Simon Howard, Ozkl and contributors).',
-  ' * Corresponding source, build instructions and license in the source package.',
+  ' * Source, build instructions and license at https://github.com/akgunumit/DoomBrowserConsole',
   ' * No commercial game data included. */',
   '(function(){',"'use strict';",
   'if(window.doom?.active) return;',
@@ -23,7 +23,7 @@ const output=[
   'const relayData='+JSON.stringify(demo)+';',
   'const panel='+JSON.stringify(panel)+';',
   'const engineSource='+JSON.stringify(core+'\n'+read('worker.js'))+';',
-  ...['wad.js','display.js','instruments.js','music.js','sound.js','keyboard.js','player.js'].map(read),
+  ...['wad.js','ascii.js','display.js','instruments.js','music.js','sound.js','keyboard.js','player.js'].map(read),
   '})();',''
 ].join('\n');
 writeFileSync(new URL('../doom.js',import.meta.url), output);

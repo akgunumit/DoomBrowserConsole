@@ -1,5 +1,6 @@
 // Public browser entry point. SPDX-License-Identifier: GPL-2.0-or-later
 const keyboard=makeKeyboard();
+let displayMode='ascii';
 
 function createPlayer() {
   const prior=document.activeElement;
@@ -16,6 +17,12 @@ function createPlayer() {
   let worker, url, watchdog, current, localGame, request, frame, phase='loading', deck=1, closed=false;
   const controls=[...root.querySelectorAll('kbd[data-key]')];
   const layoutButtons=[...root.querySelectorAll('[data-layout]')];
+  const displayButtons=[...root.querySelectorAll('[data-display]')];
+  function showDisplay() {
+    for(const button of displayButtons)
+      button.setAttribute('aria-pressed',String(button.dataset.display===displayMode));
+    paint();
+  }
   function showLayout() {
     for(const button of layoutButtons)
       button.setAttribute('aria-pressed',String(button.dataset.layout===keyboard.layout));
@@ -82,7 +89,7 @@ function createPlayer() {
       }
       drawRadar(get('map'),frame);
     }
-    display(frame,current,phase,deck,hint,keyboard);
+    display(frame,current,phase,deck,hint,keyboard,displayMode);
   }
   function setPhase(next) {
     if(closed)return;
@@ -278,6 +285,10 @@ function createPlayer() {
     changeLayout(button.dataset.layout);
     focus();
   });
+  for(const button of displayButtons)listen(button,'click',()=>{
+    doom.display=button.dataset.display;
+    focus();
+  });
   listen(get('play'),'click',run);
   listen(get('restart'),'click',()=>boot(true,true));
   listen(get('load'),'click',pick);
@@ -322,10 +333,11 @@ function createPlayer() {
   dialog.showModal();
   get('guide').textContent='Console  '+(/Mac/.test(navigator.platform)?'⌘ Option J':'Ctrl Shift J')+'  ·  Click this page for controls.';
   dialog.dataset.game='doom';
+  showDisplay();
   showLayout();
   drawTitle(get('title'));
   setPhase('loading');focus();
-  return {load,stop,pick,focus,pause,changeLayout};
+  return {load,stop,pick,focus,pause,changeLayout,showDisplay};
 }
 let active=null;
 function openPlayer() {
@@ -345,6 +357,14 @@ doom.stop=()=>active?.stop();
 doom.pause=()=>active?.pause();
 doom.pick=()=>openPlayer().pick();
 Object.defineProperty(doom,'active',{get:()=>!!active});
+Object.defineProperty(doom,'display',{
+  get:()=>displayMode,
+  set:mode=>{
+    if((mode!=='ascii' && mode!=='image') || mode===displayMode)return;
+    displayMode=mode;
+    active?.showDisplay();
+  }
+});
 Object.defineProperty(doom,'layout',{
   get:()=>keyboard.layout,
   set:layout=>active?active.changeLayout(layout):keyboard.select(layout)

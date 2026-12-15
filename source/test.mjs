@@ -17,7 +17,7 @@ assert.deepEqual(data,makeRelay(),'Rebuild after editing the game data');
 assert.deepEqual(read('decks'),decks);
 const worker=readFileSync(new URL('./worker.js',import.meta.url),'utf8');
 const helper=name=>readFileSync(new URL('./'+name,import.meta.url),'utf8');
-for(const name of ['display.js','instruments.js','wad.js','music.js','sound.js','keyboard.js','player.js'])
+for(const name of ['ascii.js','display.js','instruments.js','wad.js','music.js','sound.js','keyboard.js','player.js'])
   assert.ok(script.includes(helper(name)),'Rebuild after editing '+name);
 assert.equal(read('panel'),'<style>'+helper('panel.css')+'</style>'+helper('panel.html'));
 
@@ -62,9 +62,42 @@ assert.equal(memoryOnly.select('AZERTY'),true);
 assert.equal(memoryOnly.labels.forward,'Z');
 console.log('Checked AZERTY and QWERTY controls, automatic recognition and saved preferences.');
 
-const {readGame,readScore}=runInNewContext(helper('wad.js')+'\n'+helper('music.js')+'\n({readGame,readScore})',{
-  Uint8Array,Blob,ArrayBuffer,DataView,document:{currentScript:{dataset:{}}}
-});
+const messages=[];
+const {readGame,readScore,asciiFrame,asciiSize,makeDisplay}=runInNewContext(
+  ['wad.js','music.js','ascii.js','display.js'].map(helper).join('\n')+
+    '\n({readGame,readScore,asciiFrame,asciiSize,makeDisplay})',{
+    Uint8Array,Blob,ArrayBuffer,DataView,innerWidth:800,outerWidth:1440,innerHeight:720,outerHeight:810,
+    document:{currentScript:{dataset:{},writeFrame:(...args)=>messages.push(args)}}
+  });
+function frameOf(engine){
+  const start=engine._host_frame();
+  return {pixels:engine.HEAPU8.slice(start,start+320*200*4),fields:Array.from({length:13},(_,i)=>engine._host_stat(i))};
+}
+function checkText(frame,game,phase='playing'){
+  const hint='M MAP   P PAUSE   ESC QUIT';
+  let text;
+  for(const [w,h] of [[230,260],[400,800],[1280,300],[560,900],[1320,1500]]){
+    const size=asciiSize(w,h,game.demo);
+    const [format,...styles]=asciiFrame(frame,game,phase,1,hint,keyboard,size);
+    text=format.replaceAll('%c','');
+    assert.equal(styles.length,format.split('%c').length-1);
+    assert.ok(styles.every(css=>css.includes('monospace') && !/url\(|data:image/i.test(css)));
+    assert.doesNotMatch(text,/[^\x20-\x7E\n]/);
+    const rows=text.split('\n');
+    assert.equal(rows.length,size.rows+(size.cols>=54?4:3));
+    for(const row of rows)assert.equal(row.length,size.cols+2,'Misaligned text at '+w+' x '+h);
+    assert.match(rows[0],/ASCII/);
+    assert.match(text,game.demo?/NEON RELAY/:/DOOM/);
+    assert.match(text,/HP \d+/);
+    if(phase==='paused')assert.match(text,/PAUSED/);
+  }
+  return text;
+}
+// A uniform surface must be equally bright across rows and columns.
+const flat={pixels:new Uint8Array(320*200*4).fill(42),fields:[100,50,0,0,0,0,0,0,0,1,0,1,1]};
+const surface=checkText(flat,{demo:false,episodic:true}).split('\n').slice(1,-3);
+assert.equal(new Set(surface.join('').replaceAll('|','')).size,1);
+console.log('Checked ASCII text, styles and row widths for side and bottom docks.');
 await assert.rejects(readGame(new Uint8Array(8)),/complete IWAD/);
 await assert.rejects(readGame(new Uint8Array(50)),/base IWAD/);
 await assert.rejects(readGame(data.subarray(0,200)),/incomplete directory/);
@@ -108,6 +141,20 @@ for(const [index,path] of paths.entries()){
     for(const c of buttons)game._host_key(keys[c],0);
     cues|=game._host_stat(8);
     assert.ok(game._host_stat(0)>0,'Player must survive');
+    if(index===0 && step==='18' && !messages.length){
+      const current=frameOf(game), demo={demo:true};
+      const view=checkText(current,demo);
+      assert.notEqual(view,checkText(current,demo,'paused'));
+      const display=makeDisplay();
+      const draw=()=>display(current,demo,'playing',1,'COLLECT THE BLUE PASS',keyboard,'ascii');
+      draw();draw();
+      assert.equal(messages.length,1,'Duplicate frames should be skipped');
+      assert.match(messages[0][0],/QWERTY/);
+      keyboard.select('AZERTY');draw();
+      assert.match(messages[1][0],/AZERTY/);
+      assert.match(messages[1][0],/ZS MOVE/);
+      keyboard.select('QWERTY');
+    }
   }
   assert.ok(cues&8,'Gate opens');
   assert.equal(game._host_stat(2),1,'Pass acquired');
@@ -133,9 +180,14 @@ if(process.argv[2]){
   if(src?.[0]===77 && src[1]===85)assert.ok(readScore(src)?.notes.length>0);
   const position=()=>[engine._host_stat(5),engine._host_stat(6)];
   const before=position();
+  const initial=checkText(frameOf(engine),wad);
   engine._host_key(keys.w,1);tick(10);engine._host_key(keys.w,0);
   assert.notDeepEqual(position(),before);
+  assert.notEqual(checkText(frameOf(engine),wad),initial);
   engine._host_key(9,1);tick(3);engine._host_key(9,0);
   assert.equal(engine._host_stat(10),1);
+  const automap=checkText(frameOf(engine),wad);
+  assert.notEqual(automap,initial);
+  assert.match(automap,/[-+]{3,}/);
   console.log('Local IWAD started. Checked movement, map and radar.');
 }
