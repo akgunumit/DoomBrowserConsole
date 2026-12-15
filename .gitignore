@@ -1,0 +1,7 @@
+# Locally bundled games and user data
+/private/
+*.[Ww][Aa][Dd]
+*.lmp
+*.save
+core.cjs
+.DS_Store

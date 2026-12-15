@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DoomBrowserConsole</title>
+  <link rel="icon" href="data:,">
+  <script src="./doom.js" defer></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;overflow-x:hidden;
+      font:17px/1.6 system-ui,sans-serif;color:#f8f6ff;background:#090917}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;
+      background:radial-gradient(ellipse at 50% 12%,#231a49,transparent 58%)}
+    main{position:relative;width:min(92%,660px);padding:36px 0;text-align:center}
+    svg{width:min(100%,520px);display:block;margin:0 auto 5px}
+    h1{font-size:clamp(34px,8.2vw,68px);letter-spacing:-.068em;line-height:1.04;margin:0;
+      font-weight:750;text-wrap:balance}
+    h1 span{display:block;color:#a89aff}
+    p{margin:21px auto 28px;color:#c5c6e2;max-width:42ch;text-wrap:balance}
+    code{color:#7dffee;font-weight:600}
+    button{min-width:140px;padding:12px 30px;background:#88fff0;font:650 16px system-ui,sans-serif;
+      border-radius:9px;color:#090917;border:0;cursor:pointer;transition:box-shadow .3s ease}
+    button:hover{box-shadow:0 0 34px #67ffeb40}
+    small{display:block;color:#a7a5c7;margin-top:24px;font:13px/1.6 ui-monospace,monospace}
+    @media(max-height:600px){svg{width:240px} h1{font-size:40px}}
+  </style>
+</head>
+<body>
+  <main>
+    <svg viewBox="0 0 520 206" aria-hidden="true">
+      <defs>
+        <linearGradient id="sun" x2="0" y2="100%"><stop stop-color="#ffe28d"/><stop offset="1" stop-color="#ff6dba"/></linearGradient>
+        <radialGradient id="sky"><stop stop-color="#b969e6" stop-opacity=".48"/><stop offset="1" stop-color="#b969e6" stop-opacity="0"/></radialGradient>
+        <linearGradient id="edge"><stop/><stop offset=".18" stop-color="white"/><stop offset=".82" stop-color="white"/><stop offset="1"/></linearGradient>
+        <mask id="fade"><rect width="520" height="206" fill="url(#edge)"/></mask>
+        <pattern id="window" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="3" height="2" fill="#b690fc"/></pattern>
+        <path id="city" d="M0 148V103h28v13h14V89h14V73h17v63h9V97h19V82h15V37h16v13h9v75h10V99h10V67h17v62h11V94h29v39h9V114h16v25h17v-30h32v20h14V89h20v-37h13v47h14v18h17V81h17V44h23v26h12v40h13V83h14v33h17V67h11v33h33v47Z"/>
+      </defs>
+      <g mask="url(#fade)">
+        <ellipse cx="260" cy="90" rx="211" ry="105" fill="url(#sky)"/>
+        <circle cx="260" cy="79" r="65" fill="url(#sun)"/>
+        <path d="M194 76h132m-132 10h132m-132 11h132m-132 12h132" stroke="#67417d" stroke-width="4"/>
+        <use href="#city" fill="#231d51" stroke="#7761cb"/>
+        <use href="#city" fill="url(#window)" opacity=".6"/>
+        <path d="M20 166V99h18v30h20V78h16v86h8v-54h35v38h12v-23h24V88h14v63h23v-37h19v30h13v-17h11v21h51v-24h25v13h18V98h12v53h10v-39h32v31h17v-26h16V78h11v57h13v-23h49v-11h20v65Z" fill="#100f28" stroke="#7865cc"/>
+        <path d="M0 167h520M0 176h520M24 190h472M260 166l-127 36M260 166l-260 36m260-36l128 36m-128-36l260 36m-260-36v36" stroke="#7d69ba" opacity=".66"/>
+        <path d="M65 82v66m5-66v66m85-57v33m7-33v33m212-9v27m-5-27v27m38-59v64m6-64v64m-99 6h-46m-140 0h36" stroke="#7affe9" stroke-width="2"/>
+        <path d="M102 57h11m-5-6v12m44-33h12m-6-6v12m201 17h16m-8-8v16m71-42h8m-4-4v8M201 23h7m-3-4v7" stroke="#fdf1ff" stroke-width="1.5"/>
+      </g>
+    </svg>
+    <h1>DoomBrowser<span>Console</span></h1>
+    <p>Open the Console in Chrome DevTools. Type <code>doom()</code> and click back on this page.</p>
+    <button type="button" id="play">Play</button>
+    <small>Doom · Neon Relay · Keyboard controls</small>
+  </main>
+  <script>
+    document.querySelector('#play').addEventListener('click', () => doom.play());
+  </script>
+</body>
+</html>
