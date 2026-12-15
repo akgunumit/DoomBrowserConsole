@@ -26,7 +26,7 @@ function makeDisplay() {
     text(str,168-Math.floor((str.length*6-1)*scale/2),y,ink,scale);
   }
   let previous='', lastHeight=0, lastWidth=0;
-  return ({fields,pixels},game,phase,deck,hint)=>{
+  return ({fields,pixels},game,phase,deck,hint,keyboard)=>{
     const [health,charge,pass,kills,,,,,,,automap]=fields;
     const {demo,episodic}=game;
     const accent=demo?aqua:'#ffb877', secondary=demo?lilac:'#efab8e';
@@ -35,7 +35,8 @@ function makeDisplay() {
     rect(0,0,75,2,accent);
     rect(0,0,6,2,demo?pink:'#fff3ae');
     text(demo?'NEON RELAY':episodic?'DOOM':'DOOM II',9,9,demo?white:accent,2);
-    const label=demo?'0'+deck+' / '+decks[deck-1].title:mapCode(game,fields);
+    const level=demo?'0'+deck+' / '+decks[deck-1].title:mapCode(game,fields);
+    const label=keyboard.layout+'  /  '+level;
     text(label,327-label.length*6,13,secondary);
     rect(7,29,322,202,demo?'#544978':'#764335');
     ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer),320,200),8,30);
@@ -63,7 +64,8 @@ function makeDisplay() {
       text('BOTS',188,240,lilac); text(String(kills),218,240);
       text(pass?'PASS +':'NO PASS',282,240,pass?aqua:dim);
     } else {
-      centre('W S MOVE   A D TURN   SPACE ACTION   F USE',240,secondary);
+      const {forward,turn,strafe}=keyboard.labels;
+      centre(`${forward} S MOVE  ${turn} D TURN  ${strafe} E STRAFE  SPACE ACTION  F USE`,240,secondary);
     }
     rect(8,255,320,1,demo?'#302947':'#4a2d2b');
     centre(hint,262,phase==='playing'?accent:demo?dim:secondary);

@@ -23,7 +23,7 @@ const output=[
   'const relayData='+JSON.stringify(demo)+';',
   'const panel='+JSON.stringify(panel)+';',
   'const engineSource='+JSON.stringify(core+'\n'+read('worker.js'))+';',
-  ...['wad.js','display.js','instruments.js','music.js','sound.js','player.js'].map(read),
+  ...['wad.js','display.js','instruments.js','music.js','sound.js','keyboard.js','player.js'].map(read),
   '})();',''
 ].join('\n');
 writeFileSync(new URL('../doom.js',import.meta.url), output);

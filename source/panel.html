@@ -5,11 +5,15 @@
         <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
           <rect x="1" y="1" width="24" height="17" rx="3"/><path d="M5 6l4 3-4 3m7 0h5M9 21h8"/>
         </svg>
-        DoomBrowserConsole
+        <span>DoomBrowserConsole</span>
       </span>
-      <div class="games" role="group" aria-label="Game">
+      <div class="games segmented" role="group" aria-label="Game">
         <button id="doom" type="button" aria-pressed="true">Doom</button>
         <button id="relay" type="button" aria-pressed="false">Neon Relay</button>
+      </div>
+      <div class="layouts segmented" role="group" aria-label="Keyboard layout">
+        <button type="button" data-layout="AZERTY" aria-pressed="false">AZERTY</button>
+        <button type="button" data-layout="QWERTY" aria-pressed="true">QWERTY</button>
       </div>
       <button id="close" type="button" aria-label="Quit game">Quit <kbd>Esc</kbd></button>
     </header>
@@ -39,9 +43,9 @@
       </div>
       <p class="objective" id="objective"></p>
       <div class="controls" aria-label="Keyboard controls">
-        <div><kbd data-key="173">W</kbd><kbd data-key="175">S</kbd> Move</div>
-        <div><kbd data-key="172">A</kbd><kbd data-key="174">D</kbd> Turn</div>
-        <div><kbd data-key="160">Q</kbd><kbd data-key="161">E</kbd> Strafe</div>
+        <div><kbd data-key="173" data-label="forward"></kbd><kbd data-key="175">S</kbd> Move</div>
+        <div><kbd data-key="172" data-label="turn"></kbd><kbd data-key="174">D</kbd> Turn</div>
+        <div><kbd data-key="160" data-label="strafe"></kbd><kbd data-key="161">E</kbd> Strafe</div>
         <div><kbd data-key="163">Space</kbd> <span id="action">Pulse</span></div>
         <div><kbd data-key="162">F</kbd> Use</div>
         <div><kbd data-key="9">M</kbd> Map</div>

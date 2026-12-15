@@ -17,8 +17,51 @@ assert.deepEqual(data,makeRelay(),'Rebuild after editing the game data');
 assert.deepEqual(read('decks'),decks);
 const worker=readFileSync(new URL('./worker.js',import.meta.url),'utf8');
 const helper=name=>readFileSync(new URL('./'+name,import.meta.url),'utf8');
-for(const name of ['display.js','instruments.js','wad.js','music.js','sound.js','player.js'])
+for(const name of ['display.js','instruments.js','wad.js','music.js','sound.js','keyboard.js','player.js'])
   assert.ok(script.includes(helper(name)),'Rebuild after editing '+name);
+assert.equal(read('panel'),'<style>'+helper('panel.css')+'</style>'+helper('panel.html'));
+
+const storage=new Map();
+const {makeKeyboard,keyName,gameKey}=runInNewContext(helper('keyboard.js')+'\n({makeKeyboard,keyName,gameKey})',{
+  localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}
+});
+const keyboard=makeKeyboard();
+const press=(code,key)=>{
+  const name=keyName({code,key});
+  keyboard.detect(code,name);
+  return gameKey(name,keyboard.labels);
+};
+assert.equal(keyboard.layout,'QWERTY');
+assert.equal(press('KeyW','w'),173);
+assert.equal(press('KeyA','a'),172);
+assert.equal(press('KeyQ','q'),160);
+assert.equal(press('KeyW','Z'),173);
+assert.equal(keyboard.layout,'AZERTY');
+assert.equal(press('KeyA','q'),172);
+assert.equal(press('KeyQ','a'),160);
+assert.equal(press('Semicolon','M'),9);
+assert.equal(press('Digit1','&'),49);
+assert.equal(press('Digit2','é'),50);
+assert.equal(press('ArrowUp','ArrowUp'),173);
+assert.equal(storage.size,0,'Only explicit choices are saved');
+keyboard.select('AZERTY');
+assert.equal(press('KeyZ','z'),173);
+assert.equal(press('KeyQ','Q'),172);
+assert.equal(press('KeyA','a'),160);
+assert.equal(press('KeyW','w'),undefined);
+assert.equal(makeKeyboard().layout,'AZERTY');
+keyboard.select('QWERTY');
+assert.equal(press('KeyW','z'),undefined);
+assert.equal(press('KeyA','q'),160);
+assert.equal(press('KeyQ','a'),172);
+assert.equal(makeKeyboard().layout,'QWERTY');
+assert.equal(keyboard.select('invalid'),false);
+assert.equal(keyboard.layout,'QWERTY');
+const memoryOnly=runInNewContext(helper('keyboard.js')+'\nmakeKeyboard()');
+assert.equal(memoryOnly.select('AZERTY'),true);
+assert.equal(memoryOnly.labels.forward,'Z');
+console.log('Checked AZERTY and QWERTY controls, automatic recognition and saved preferences.');
+
 const {readGame,readScore}=runInNewContext(helper('wad.js')+'\n'+helper('music.js')+'\n({readGame,readScore})',{
   Uint8Array,Blob,ArrayBuffer,DataView,document:{currentScript:{dataset:{}}}
 });

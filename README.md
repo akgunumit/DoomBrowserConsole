@@ -40,6 +40,7 @@ Use a classic script. The page can now run `doom()` in its Console.
 | `doom.pause()` | Pause the current game. |
 | `doom.stop()` | Close the player, stop the worker and audio, and return page focus. |
 | `doom.active` | Check whether the player is open. |
+| `doom.layout` | Read the current layout or set it with `doom.layout = 'AZERTY'` or `doom.layout = 'QWERTY'`. |
 
 The window dispatches `doomstart` and `doomstop`. In a single-page app, use these events to pause other Console output and call `doom.stop()` when navigating away.
 
@@ -55,15 +56,22 @@ A visitor can retrieve any game data you serve this way. Leave out `data-iwad` f
 
 ## Controls
 
+Choose **AZERTY** or **QWERTY** at the top of the player. You can switch mid-game without restarting. The key labels and Console hints update immediately in both games.
+
+The player starts with QWERTY and recognizes an AZERTY keyboard when you press a distinctive key such as Z. Choosing a layout yourself overrides detection. The player remembers your choice on this site when local storage is available.
+
+| Action | AZERTY | QWERTY | Either layout |
+| --- | --- | --- | --- |
+| Move forward / back | Z / S | W / S | ↑ / ↓ |
+| Turn left / right | Q / D | A / D | ← / → |
+| Strafe left / right | A / E | Q / E | |
+
 | Key | Action |
 | --- | --- |
-| W / S or ↑ / ↓ | Move forward / back |
-| A / D or ← / → | Turn left / right |
-| Q / E | Strafe left / right |
 | Shift | Run |
 | Space | Primary action |
 | F | Use doors, switches and exits |
-| 1–7 | Select an available slot in Doom |
+| 1–7 | Select an available slot in Doom. The top row works without Shift on AZERTY. |
 | M | Toggle the automap |
 | P | Pause or resume |
 | R | Restart the current level |

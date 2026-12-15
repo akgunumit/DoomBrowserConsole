@@ -1,10 +1,5 @@
 // Public browser entry point. SPDX-License-Identifier: GPL-2.0-or-later
-const bindings={
-  KeyW:173,ArrowUp:173,KeyS:175,ArrowDown:175,
-  KeyA:172,ArrowLeft:172,KeyD:174,ArrowRight:174,
-  KeyQ:160,KeyE:161,KeyF:162,Space:163,ShiftLeft:182,ShiftRight:182,KeyM:9,
-  Enter:13,Digit1:49,Digit2:50,Digit3:51,Digit4:52,Digit5:53,Digit6:54,Digit7:55
-};
+const keyboard=makeKeyboard();
 
 function createPlayer() {
   const prior=document.activeElement;
@@ -20,6 +15,18 @@ function createPlayer() {
   const sound=makeSound(), display=makeDisplay(), keys=new Map();
   let worker, url, watchdog, current, localGame, request, frame, phase='loading', deck=1, closed=false;
   const controls=[...root.querySelectorAll('kbd[data-key]')];
+  const layoutButtons=[...root.querySelectorAll('[data-layout]')];
+  function showLayout() {
+    for(const button of layoutButtons)
+      button.setAttribute('aria-pressed',String(button.dataset.layout===keyboard.layout));
+    for(const key of controls)if(key.dataset.label)key.textContent=keyboard.labels[key.dataset.label];
+    paint();
+  }
+  function changeLayout(layout) {
+    if(!keyboard.select(layout))return;
+    release();
+    showLayout();
+  }
   function send(message) { worker?.postMessage(message); }
   function release() {
     for(const code of new Set(keys.values()))send({type:'key',code,down:false});
@@ -56,8 +63,9 @@ function createPlayer() {
     const doomHint=!inLevel?['Press Space to continue.','SPACE / CONTINUE']:
        !live?['Press F to return to the start of this level.','F / TRY AGAIN']:
        ['Keep this page focused. Watch the Console to play.','M MAP   P PAUSE   ESC QUIT'];
+    const {forward}=keyboard.labels;
     const [objective,hint]={
-      ready:['Click the page or press W to start. Watch the Console.','FOCUS THE PAGE  /  W TO BEGIN'],
+      ready:[`Click the page or press ${forward} to start. Watch the Console.`,`FOCUS THE PAGE  /  ${forward} TO BEGIN`],
       paused:['Return to this page and press P or click Resume.','PAUSED  /  P TO RESUME'],
       lost:['Signal lost. Restart this deck to try again.','R / RETRY'],
       won:['Deck complete. Press Enter to reach the next deck.','ENTER / NEXT DECK'],
@@ -74,7 +82,7 @@ function createPlayer() {
       }
       drawRadar(get('map'),frame);
     }
-    display(frame,current,phase,deck,hint);
+    display(frame,current,phase,deck,hint,keyboard);
   }
   function setPhase(next) {
     if(closed)return;
@@ -242,9 +250,12 @@ function createPlayer() {
   }
   function input(event) {
     if(closed || (event.type==='keydown' && (event.metaKey || event.ctrlKey || event.altKey)))return;
-    const down=event.type==='keydown', id=event.code, code=bindings[id];
-    if(!code && !['Escape','KeyP','KeyR'].includes(id))return;
-    if(down && !keys.has(id) && ['Enter','Space'].includes(id) && root.activeElement?.matches('button'))return;
+    const down=event.type==='keydown', name=keyName(event), id=event.code || name;
+    if(down && !event.repeat && keyboard.detect(event.code,name))showLayout();
+    // Keyup may report a different character after Shift or an OS layout change.
+    const code=keys.get(id) ?? gameKey(name,keyboard.labels);
+    if(!code && !['Escape','KeyP','KeyR'].includes(name))return;
+    if(down && !keys.has(id) && ['Enter','Space'].includes(name) && root.activeElement?.matches('button'))return;
     event.preventDefault();event.stopImmediatePropagation();
     if(!down){
       if(!keys.delete(id) || [...keys.values()].includes(code))return;
@@ -252,10 +263,10 @@ function createPlayer() {
       for(const k of controls)if(+k.dataset.key===code)k.classList.remove('down');
       return;
     }
-    if(event.repeat)return;
-    if(id==='Escape')return stop();
-    if(id==='KeyR' && !get('restart').disabled)return boot(true,true);
-    if(id==='KeyP' || id==='Enter' && phase!=='playing')return run();
+    if(event.repeat || keys.has(id))return;
+    if(name==='Escape')return stop();
+    if(name==='KeyR' && !get('restart').disabled)return boot(true,true);
+    if(name==='KeyP' || name==='Enter' && phase!=='playing')return run();
     if(!code || (current?.demo && code>=49 && code<=55))return;
     if(phase==='ready')run();
     if(phase!=='playing')return;
@@ -263,6 +274,10 @@ function createPlayer() {
     keys.set(id,code);
     for(const k of controls)if(+k.dataset.key===code)k.classList.add('down');
   }
+  for(const button of layoutButtons)listen(button,'click',()=>{
+    changeLayout(button.dataset.layout);
+    focus();
+  });
   listen(get('play'),'click',run);
   listen(get('restart'),'click',()=>boot(true,true));
   listen(get('load'),'click',pick);
@@ -307,9 +322,10 @@ function createPlayer() {
   dialog.showModal();
   get('guide').textContent='Console  '+(/Mac/.test(navigator.platform)?'⌘ Option J':'Ctrl Shift J')+'  ·  Click this page for controls.';
   dialog.dataset.game='doom';
+  showLayout();
   drawTitle(get('title'));
   setPhase('loading');focus();
-  return {load,stop,pick,focus,pause};
+  return {load,stop,pick,focus,pause,changeLayout};
 }
 let active=null;
 function openPlayer() {
@@ -329,4 +345,8 @@ doom.stop=()=>active?.stop();
 doom.pause=()=>active?.pause();
 doom.pick=()=>openPlayer().pick();
 Object.defineProperty(doom,'active',{get:()=>!!active});
+Object.defineProperty(doom,'layout',{
+  get:()=>keyboard.layout,
+  set:layout=>active?active.changeLayout(layout):keyboard.select(layout)
+});
 window.doom=doom;
